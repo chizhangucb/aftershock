@@ -139,7 +139,14 @@ test('T4: every entry of the manifest pictured on each target', async ({ page })
         await page.setViewportSize({ width, height });
         const where = shown[entry.selector];
         // A fresh page for each state, as in the test above: one driven before may have left Watch mode on, or a run going.
-        if (!page.url().startsWith('about:')) await page.evaluate(() => localStorage.clear());
+        // The page may still be navigating (a redirect or a reload the last state started), which destroys the context under evaluate: settle, and retry once.
+        if (!page.url().startsWith('about:')) {
+          await page.waitForLoadState('load').catch(() => {});
+          await page.evaluate(() => localStorage.clear()).catch(async () => {
+            await page.waitForLoadState('load').catch(() => {});
+            await page.evaluate(() => localStorage.clear());
+          });
+        }
         await page.goto('about:blank');
         await STATES.find((s) => s.name === where.state)!.drive(page);
         if (width === 390 && where.phone) await open(page, where.phone);
