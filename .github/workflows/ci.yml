@@ -13,6 +13,26 @@ env:
   NEXT_TELEMETRY_DISABLED: "1"
 
 jobs:
+  # Docs-only pull requests skip the slow jobs. Pushes to main always run everything.
+  changes:
+    name: what changed
+    runs-on: ubuntu-latest
+    outputs:
+      code: ${{ steps.diff.outputs.code }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: diff
+        run: |
+          if [ "${{ github.event_name }}" != "pull_request" ]; then echo "code=true" >> "$GITHUB_OUTPUT"; exit 0; fi
+          base="${{ github.event.pull_request.base.sha }}"
+          if git diff --name-only "$base" "${{ github.sha }}" | grep -qvE '^(docs/|reference/.*\.md$|.*\.md$|SECURITY\.md$)'; then
+            echo "code=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "code=false" >> "$GITHUB_OUTPUT"
+          fi
+
   static:
     name: typecheck, lint, unit, build
     runs-on: ubuntu-latest
@@ -34,6 +54,8 @@ jobs:
         run: pnpm build
 
   data:
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     name: migrations, seed, database and API tests
     runs-on: ubuntu-latest
     services:
@@ -76,6 +98,8 @@ jobs:
         run: pnpm test:api
 
   python:
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     name: logger wheel, clean install, pytest (double, Hub and live against the real app)
     runs-on: ubuntu-latest
     services:
@@ -113,6 +137,7 @@ jobs:
       - uses: astral-sh/setup-uv@v5
         with:
           python-version: "3.12"
+          enable-cache: true
       - name: build the wheel
         run: uv build --wheel
       # CPU torch first, so the lerobot dependency does not pull the CUDA build.
@@ -129,6 +154,8 @@ jobs:
           AFTERSHOCK_WHEEL_PYTHON: ${{ github.workspace }}/packages/logger-py/.ci-venv/bin/python
 
   runner:
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     name: runner wheel, clean install, pytest (job API double, live against the real app, drive server over real HTTP)
     runs-on: ubuntu-latest
     services:
@@ -166,6 +193,7 @@ jobs:
       - uses: astral-sh/setup-uv@v5
         with:
           python-version: "3.12"
+          enable-cache: true
       - name: build the logger wheel the runner depends on
         run: uv build --wheel
         working-directory: packages/logger-py
@@ -187,8 +215,15 @@ jobs:
         run: .ci-venv/bin/python -m pytest -v
 
   e2e:
-    name: screenshot diff, behavior, persistence, axe, evidence
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    name: e2e ${{ matrix.group }}
     runs-on: ubuntu-latest
+    # Three groups in parallel: the wall time is the longest group, not the sum. Every step of the old single job runs in exactly one group.
+    strategy:
+      fail-fast: false
+      matrix:
+        group: [visual, behavior, state]
     services:
       # Trust auth on a throwaway container that only this job can reach, so the workflow holds no password.
       postgres:
@@ -218,11 +253,17 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - name: cache browser
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
       - name: install browser
         run: pnpm --filter @aftershock/web exec playwright install --with-deps chromium
       - uses: astral-sh/setup-uv@v5
         with:
           python-version: "3.12"
+          enable-cache: true
       # CPU torch first, so the lerobot dependency does not pull the CUDA build. No GPU, no robot: the runner only replays a recording here.
       - name: install the logger and the runner the Run screen tests drive
         run: |
@@ -232,58 +273,60 @@ jobs:
           .ci-runner-venv/bin/aftershock-runner doctor
       # Baselines are rendered from reference/prototype on this same machine, then the app is compared against them.
       - name: e2e baseline (prototype)
+        if: ${{ matrix.group == 'visual' }}
         run: pnpm e2e:baseline
         env:
           PLAYWRIGHT_HTML_OUTPUT_DIR: playwright-report/baseline
       - name: screenshot diff (app)
+        if: ${{ matrix.group == 'visual' }}
         run: pnpm e2e
         env:
           PLAYWRIGHT_HTML_OUTPUT_DIR: playwright-report/screenshots
       - name: e2e behavior (app, filmed)
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && matrix.group == 'behavior' }}
         run: pnpm e2e:behavior
         env:
           PLAYWRIGHT_HTML_OUTPUT_DIR: playwright-report/behavior
       - name: persistence, restart, undo and key rotation (app on real Postgres)
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && matrix.group == 'state' }}
         run: pnpm e2e:persistence
         env:
           PLAYWRIGHT_HTML_OUTPUT_DIR: playwright-report/persistence
       - name: ingest (episodes sent through /api/v1, seen on Station, Run and Review)
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && matrix.group == 'state' }}
         run: pnpm e2e:ingest
         env:
           PLAYWRIGHT_HTML_OUTPUT_DIR: playwright-report/ingest
       - name: interaction checklist matches the films
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && matrix.group == 'behavior' }}
         run: pnpm e2e:interactions
       - name: e2e behavior (prototype)
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && matrix.group == 'behavior' }}
         run: pnpm e2e:behavior:prototype
         env:
           PLAYWRIGHT_HTML_OUTPUT_DIR: playwright-report/behavior-prototype
       - name: allowed differences
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && matrix.group == 'visual' }}
         run: pnpm e2e:allowed
         env:
           PLAYWRIGHT_HTML_OUTPUT_DIR: playwright-report/allowed
       # After the allowed differences, which empty test-results-allowed: the measured numbers are written there and uploaded with it.
       # One worker with nothing beside it: camera sync, scrolling the 200-run pack of pnpm db:seed:perf, first frame of a 25 MB clip made with ffmpeg.
       - name: install ffmpeg
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && matrix.group == 'visual' }}
         run: sudo apt-get update && sudo apt-get install -y ffmpeg
       - name: performance (app, one worker)
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && matrix.group == 'visual' }}
         run: pnpm e2e:perf
         env:
           PLAYWRIGHT_HTML_OUTPUT_DIR: playwright-report/perf
       - name: axe
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && matrix.group == 'state' }}
         run: pnpm axe
         env:
           PLAYWRIGHT_HTML_OUTPUT_DIR: playwright-report/axe
       - name: upload interaction recordings
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && matrix.group == 'behavior' }}
         uses: actions/upload-artifact@v4
         with:
           name: interaction-recordings
@@ -291,7 +334,7 @@ jobs:
           if-no-files-found: error
           retention-days: 14
       - name: upload allowed differences
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && matrix.group == 'visual' }}
         uses: actions/upload-artifact@v4
         with:
           name: allowed-differences
@@ -302,7 +345,7 @@ jobs:
         if: ${{ failure() }}
         uses: actions/upload-artifact@v4
         with:
-          name: playwright-report
+          name: playwright-report-${{ matrix.group }}
           path: |
             apps/web/playwright-report
             apps/web/test-results
