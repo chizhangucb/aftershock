@@ -1,0 +1,7 @@
+INFO 2026-11-12 23:16:35 ot_train.py:799 num_learnable_params=99880992 (100M)
+Training:   0%|          | 0/3 [00:00<?, ?step/s]INFO 2026-11-12 23:16:35 ot_train.py:848 Start offline training on a fixed dataset, with effective batch size: 4
+Training:  33%|███▎      | 1/3 [00:03<00:07,  3.53s/step]INFO 2026-11-12 23:16:39 ot_train.py:894 step:1 smpl:4 ep:0 epch:0.00 loss:2.672 grdn:30.600 lr:7.6e-05 data_s:0.157 prep_s:0.020 updt_s:3.346 step_s:3.525 smp/s:1 losses_after_forward:2.629 loss
+Training:  67%|██████▋   | 2/3 [00:06<00:03,  3.12s/step]INFO 2026-11-12 23:16:42 ot_train.py:894 step:2 smpl:8 ep:0 epch:0.00 loss:11.160 grdn:91.196 lr:2.7e-05 data_s:0.062 prep_s:0.009 updt_s:2.745 step_s:2.827 smp/s:1 losses_after_forward:11.
+Training: 100%|██████████| 3/3 [00:09<00:00,  2.92s/step]INFO 2026-11-12 23:16:44 ot_train.py:894 step:3 smpl:12 ep:0 epch:0.00 loss:7.788 grdn:68.514 lr:2.5e-06 data_s:0.059 prep_s:0.005 updt_s:2.625 step_s:2.696 smp/s:1 losses_after_forwa
+Training: 100%|██████████| 3/3 [00:09<00:00,  3.02s/step]
+INFO 2026-11-12 23:16:44 t_train.py:1026 End of training

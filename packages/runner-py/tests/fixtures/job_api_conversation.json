@@ -1,0 +1,232 @@
+{
+  "about": "One conversation between a runner and the training job API (runner protocol v1, plane A). The job API test double (packages/runner-py/tests) and the AfterShock server (apps/web/tests/api) are both tested against this file, so they cannot drift apart. Each side queues one job as `job` describes it, with one run that has files, then sends `steps` in order. A string that starts with $ is a variable: $job is the queued job's id, every other one is a fresh UUID the first time it appears and the same one after that. `response` must be contained in the answer; keys the answer has beyond it are allowed.",
+  "job": {
+    "model": "contract r1",
+    "base": "SmolVLA",
+    "method": "full",
+    "steps": 20,
+    "batch_size": 4,
+    "holdout_fraction": 0.1,
+    "options": { "trim_before_takeover_s": 0.5, "rescue_weight": 2, "include_recovery": true, "drop_intervention": false }
+  },
+  "episode_keys": ["run_id", "task", "outcome", "fps", "frames", "drive", "subtask", "excluded", "flags", "files"],
+  "file_keys": ["name", "url"],
+  "steps": [
+    {
+      "name": "a wrong key is refused",
+      "method": "POST", "path": "/api/v1/runner/claim", "key": "aftr_wrongwrongwrongwrongwrongwrongwr",
+      "body": { "id": "$claim", "runner_id": "$runner" },
+      "status": 401
+    },
+    {
+      "name": "a claim by a runner that never registered",
+      "method": "POST", "path": "/api/v1/runner/claim",
+      "body": { "id": "$stray_claim", "runner_id": "$runner" },
+      "status": 404
+    },
+    {
+      "name": "register without a version is refused",
+      "method": "POST", "path": "/api/v1/runner/register",
+      "body": { "id": "$runner", "name": "contract-runner", "host": "box", "gpus": [], "backends": ["lerobot"] },
+      "status": 400
+    },
+    {
+      "name": "register",
+      "method": "POST", "path": "/api/v1/runner/register",
+      "body": {
+        "id": "$runner", "name": "contract-runner", "host": "box",
+        "gpus": [{ "name": "NVIDIA RTX 4090", "memory_total_gb": 24, "memory_free_gb": 23.5 }],
+        "backends": ["lerobot"], "version": "0.1.0"
+      },
+      "status": 200, "response": { "runner_id": "$runner" }
+    },
+    {
+      "name": "register again is the same runner",
+      "method": "POST", "path": "/api/v1/runner/register",
+      "body": { "id": "$runner", "name": "contract-runner", "host": "box", "gpus": [], "backends": ["lerobot"], "version": "0.1.1" },
+      "status": 200, "response": { "runner_id": "$runner" }
+    },
+    {
+      "name": "a claim without an id is refused",
+      "method": "POST", "path": "/api/v1/runner/claim",
+      "body": { "runner_id": "$runner" },
+      "status": 400
+    },
+    {
+      "name": "claim",
+      "method": "POST", "path": "/api/v1/runner/claim",
+      "body": { "id": "$claim", "runner_id": "$runner" },
+      "status": 200,
+      "response": {
+        "job": {
+          "id": "$job", "model": "contract r1", "base": { "name": "SmolVLA", "family": "smolvla" }, "method": "full",
+          "steps": 20, "batch_size": 4, "holdout_fraction": 0.1,
+          "data": { "options": { "trim_before_takeover_s": 0.5, "rescue_weight": 2, "include_recovery": true, "drop_intervention": false } },
+          "export": { "url": "/api/v1/train-jobs/$job/dataset" }
+        }
+      }
+    },
+    {
+      "name": "the same claim id again is answered with the same job",
+      "method": "POST", "path": "/api/v1/runner/claim",
+      "body": { "id": "$claim", "runner_id": "$runner" },
+      "status": 200, "response": { "job": { "id": "$job" } }
+    },
+    {
+      "name": "a new claim finds nothing while the job is leased",
+      "method": "POST", "path": "/api/v1/runner/claim",
+      "body": { "id": "$claim_2", "runner_id": "$runner" },
+      "status": 200, "response": { "job": null }
+    },
+    {
+      "name": "the dataset listing",
+      "method": "GET", "path": "/api/v1/train-jobs/$job/dataset",
+      "status": 200,
+      "response": { "options": { "trim_before_takeover_s": 0.5, "rescue_weight": 2, "include_recovery": true, "drop_intervention": false } },
+      "episodes": 1
+    },
+    {
+      "name": "the dataset listing of a job that does not exist",
+      "method": "GET", "path": "/api/v1/train-jobs/$no_job/dataset",
+      "status": 404
+    },
+    {
+      "name": "an event for a job that does not exist",
+      "method": "POST", "path": "/api/v1/runner/jobs/$no_job/events",
+      "body": { "id": "$e_stray", "seq": 1, "state": "preparing" },
+      "status": 404
+    },
+    {
+      "name": "preparing",
+      "method": "POST", "path": "/api/v1/runner/jobs/$job/events",
+      "body": { "id": "$e1", "claim": "$claim", "seq": 1, "state": "preparing", "log_lines": ["This machine has no GPU. SmolVLA will train on the CPU, which is slow.", "Backend: lerobot."] },
+      "status": 200, "response": { "ok": true, "cancel": false }
+    },
+    {
+      "name": "the same event again changes nothing",
+      "method": "POST", "path": "/api/v1/runner/jobs/$job/events",
+      "body": { "id": "$e1", "claim": "$claim", "seq": 1, "state": "preparing", "log_lines": ["This machine has no GPU. SmolVLA will train on the CPU, which is slow.", "Backend: lerobot."] },
+      "status": 200, "response": { "ok": true, "cancel": false }
+    },
+    {
+      "name": "a seq that skips one is refused",
+      "method": "POST", "path": "/api/v1/runner/jobs/$job/events",
+      "body": { "id": "$e_skip", "claim": "$claim", "seq": 3, "state": "preparing" },
+      "status": 409
+    },
+    {
+      "name": "a seq that was already used is refused",
+      "method": "POST", "path": "/api/v1/runner/jobs/$job/events",
+      "body": { "id": "$e_again", "claim": "$claim", "seq": 1, "state": "preparing" },
+      "status": 409
+    },
+    {
+      "name": "an event under another claim is refused",
+      "method": "POST", "path": "/api/v1/runner/jobs/$job/events",
+      "body": { "id": "$e_other", "claim": "$claim_2", "seq": 2, "state": "preparing" },
+      "status": 409
+    },
+    {
+      "name": "an event with a state the protocol does not have is refused",
+      "method": "POST", "path": "/api/v1/runner/jobs/$job/events",
+      "body": { "id": "$e_bad", "claim": "$claim", "seq": 2, "state": "cancelled" },
+      "status": 400
+    },
+    {
+      "name": "more than 50 log lines in one event are refused",
+      "method": "POST", "path": "/api/v1/runner/jobs/$job/events",
+      "body": {
+        "id": "$e_long", "claim": "$claim", "seq": 2, "state": "preparing",
+        "log_lines": ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20", "21", "22", "23", "24", "25", "26", "27", "28", "29", "30", "31", "32", "33", "34", "35", "36", "37", "38", "39", "40", "41", "42", "43", "44", "45", "46", "47", "48", "49", "50", "51"]
+      },
+      "status": 400
+    },
+    {
+      "name": "a keep-alive that repeats the state",
+      "method": "POST", "path": "/api/v1/runner/jobs/$job/events",
+      "body": { "id": "$e2", "claim": "$claim", "seq": 2, "state": "preparing" },
+      "status": 200, "response": { "ok": true, "cancel": false }
+    },
+    {
+      "name": "preparing with the built dataset",
+      "method": "POST", "path": "/api/v1/runner/jobs/$job/events",
+      "body": {
+        "id": "$e3", "claim": "$claim", "seq": 3, "state": "preparing",
+        "dataset": { "episodes": 9, "frames": 2081, "heldout_episodes": 1, "heldout_frames": 204, "excluded_runs": 0 },
+        "log_lines": ["Training data: 9 episodes, 2081 frames. Held out for validation: 1 episode, 204 frames."]
+      },
+      "status": 200, "response": { "ok": true, "cancel": false }
+    },
+    {
+      "name": "training starts",
+      "method": "POST", "path": "/api/v1/runner/jobs/$job/events",
+      "body": { "id": "$e4", "claim": "$claim", "seq": 4, "state": "training", "step": 0, "total_steps": 20 },
+      "status": 200, "response": { "ok": true, "cancel": false }
+    },
+    {
+      "name": "training progress",
+      "method": "POST", "path": "/api/v1/runner/jobs/$job/events",
+      "body": { "id": "$e5", "claim": "$claim", "seq": 5, "state": "training", "step": 10, "total_steps": 20, "loss": 0.781, "eta_s": 42, "log_lines": ["step:10 smpl:40 ep:0 epch:0.02 loss:0.781"] },
+      "status": 200, "response": { "ok": true, "cancel": false }
+    },
+    {
+      "name": "done without a checkpoint is refused",
+      "method": "POST", "path": "/api/v1/runner/jobs/$job/events",
+      "body": { "id": "$e_nock", "claim": "$claim", "seq": 6, "state": "done", "step": 20, "total_steps": 20 },
+      "status": 400
+    },
+    {
+      "name": "failed without a reason is refused",
+      "method": "POST", "path": "/api/v1/runner/jobs/$job/events",
+      "body": { "id": "$e_noreason", "claim": "$claim", "seq": 6, "state": "failed" },
+      "status": 400
+    },
+    {
+      "name": "done",
+      "method": "POST", "path": "/api/v1/runner/jobs/$job/events",
+      "body": {
+        "id": "$e6", "claim": "$claim", "seq": 6, "state": "done", "step": 20, "total_steps": 20, "loss": 0.283,
+        "checkpoint": { "uri": "/home/runner/.aftershock/runner/work/job/output/checkpoints/000020/pretrained_model", "size_bytes": 910301424, "sha256": "d1cc80b8fb7db7736462d9c1fb08f220bf0d5892bbeeb34ace27b5913d6c36a9" },
+        "val_action_error": 5.691354,
+        "log_lines": ["Validation action error 5.6914: mean absolute error of one predicted action over 16 held-out frames."]
+      },
+      "status": 200, "response": { "ok": true, "cancel": false }
+    },
+    {
+      "name": "the done event again is answered as before",
+      "method": "POST", "path": "/api/v1/runner/jobs/$job/events",
+      "body": {
+        "id": "$e6", "claim": "$claim", "seq": 6, "state": "done", "step": 20, "total_steps": 20, "loss": 0.283,
+        "checkpoint": { "uri": "/home/runner/.aftershock/runner/work/job/output/checkpoints/000020/pretrained_model", "size_bytes": 910301424, "sha256": "d1cc80b8fb7db7736462d9c1fb08f220bf0d5892bbeeb34ace27b5913d6c36a9" },
+        "val_action_error": 5.691354,
+        "log_lines": ["Validation action error 5.6914: mean absolute error of one predicted action over 16 held-out frames."]
+      },
+      "status": 200, "response": { "ok": true, "cancel": false }
+    },
+    {
+      "name": "a finished job takes no more events",
+      "method": "POST", "path": "/api/v1/runner/jobs/$job/events",
+      "body": { "id": "$e7", "claim": "$claim", "seq": 7, "state": "failed", "reason": "Too late." },
+      "status": 409
+    },
+    {
+      "name": "a claim after the job is done finds nothing",
+      "method": "POST", "path": "/api/v1/runner/claim",
+      "body": { "id": "$claim_3", "runner_id": "$runner" },
+      "status": 200, "response": { "job": null }
+    }
+  ],
+  "after": {
+    "about": "What each side must hold once the steps ran.",
+    "applied_events": 6,
+    "log_tail": [
+      "This machine has no GPU. SmolVLA will train on the CPU, which is slow.",
+      "Backend: lerobot.",
+      "Training data: 9 episodes, 2081 frames. Held out for validation: 1 episode, 204 frames.",
+      "step:10 smpl:40 ep:0 epch:0.02 loss:0.781",
+      "Validation action error 5.6914: mean absolute error of one predicted action over 16 held-out frames."
+    ],
+    "checkpoint": { "uri": "/home/runner/.aftershock/runner/work/job/output/checkpoints/000020/pretrained_model", "size_bytes": 910301424, "sha256": "d1cc80b8fb7db7736462d9c1fb08f220bf0d5892bbeeb34ace27b5913d6c36a9" },
+    "val_action_error": 5.691354
+  }
+}

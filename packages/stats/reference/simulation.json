@@ -1,0 +1,68 @@
+[
+ {
+  "rateA": 0.5,
+  "rateB": 0.5,
+  "maxRunsPerModel": 100,
+  "simulations": 20000,
+  "unpairedDecidedShare": 0.00915,
+  "unpairedMedianRunsPerModelWhenDecided": 12.0,
+  "pairedDecidedShare": 0.02265,
+  "pairedMedianPairsWhenDecided": 29.0,
+  "fisherOnceAtMaxRunsRejectShare": 0.0395
+ },
+ {
+  "rateA": 0.8,
+  "rateB": 0.8,
+  "maxRunsPerModel": 100,
+  "simulations": 20000,
+  "unpairedDecidedShare": 0.0022,
+  "unpairedMedianRunsPerModelWhenDecided": 20.0,
+  "pairedDecidedShare": 0.02005,
+  "pairedMedianPairsWhenDecided": 38.0,
+  "fisherOnceAtMaxRunsRejectShare": 0.0315
+ },
+ {
+  "rateA": 0.95,
+  "rateB": 0.95,
+  "maxRunsPerModel": 100,
+  "simulations": 20000,
+  "unpairedDecidedShare": 0.0,
+  "unpairedMedianRunsPerModelWhenDecided": null,
+  "pairedDecidedShare": 0.00625,
+  "pairedMedianPairsWhenDecided": 77.0,
+  "fisherOnceAtMaxRunsRejectShare": 0.0175
+ },
+ {
+  "rateA": 0.5,
+  "rateB": 0.8,
+  "maxRunsPerModel": 100,
+  "simulations": 20000,
+  "unpairedDecidedShare": 0.83435,
+  "unpairedMedianRunsPerModelWhenDecided": 49.0,
+  "pairedDecidedShare": 0.9475,
+  "pairedMedianPairsWhenDecided": 38.0,
+  "fisherOnceAtMaxRunsRejectShare": 0.9945
+ },
+ {
+  "rateA": 0.6,
+  "rateB": 0.9,
+  "maxRunsPerModel": 100,
+  "simulations": 20000,
+  "unpairedDecidedShare": 0.92525,
+  "unpairedMedianRunsPerModelWhenDecided": 45.0,
+  "pairedDecidedShare": 0.98685,
+  "pairedMedianPairsWhenDecided": 33.0,
+  "fisherOnceAtMaxRunsRejectShare": 0.9995
+ },
+ {
+  "rateA": 0.78,
+  "rateB": 0.85,
+  "maxRunsPerModel": 100,
+  "simulations": 20000,
+  "unpairedDecidedShare": 0.01355,
+  "unpairedMedianRunsPerModelWhenDecided": 53.0,
+  "pairedDecidedShare": 0.0912,
+  "pairedMedianPairsWhenDecided": 57.0,
+  "fisherOnceAtMaxRunsRejectShare": 0.1915
+ }
+]

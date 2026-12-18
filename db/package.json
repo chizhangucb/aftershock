@@ -1,0 +1,31 @@
+{
+  "name": "@aftershock/db",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "exports": {
+    "./schema": "./schema.ts",
+    "./migrate": "./migrate.ts",
+    "./facts": "./facts.ts"
+  },
+  "scripts": {
+    "generate": "drizzle-kit generate",
+    "check": "drizzle-kit check && tsx cli/drift.ts",
+    "migrate": "tsx cli/migrate.ts",
+    "facts": "tsx cli/facts.ts",
+    "seed": "tsx cli/seed.ts",
+    "seed:perf": "tsx cli/seed-perf.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "drizzle-orm": "^0.45.4",
+    "pg": "^8.23.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.6",
+    "@types/pg": "^8.23.1",
+    "drizzle-kit": "^0.31.11",
+    "tsx": "^4.23.15",
+    "typescript": "^6.0.3"
+  }
+}

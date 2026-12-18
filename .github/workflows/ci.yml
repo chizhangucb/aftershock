@@ -1,0 +1,310 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NEXT_TELEMETRY_DISABLED: "1"
+
+jobs:
+  static:
+    name: typecheck, lint, unit, build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: typecheck
+        run: pnpm typecheck
+      - name: lint
+        run: pnpm lint
+      - name: unit
+        run: pnpm test
+      - name: build
+        run: pnpm build
+
+  data:
+    name: migrations, seed, database and API tests
+    runs-on: ubuntu-latest
+    services:
+      # Trust auth on a throwaway container that only this job can reach, so the workflow holds no password.
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: aftershock
+          POSTGRES_DB: aftershock
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U aftershock"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    env:
+      DATABASE_URL: postgres://aftershock@127.0.0.1:5432/aftershock
+      TEST_DATABASE_URL: postgres://aftershock@127.0.0.1:5432/postgres
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: migrations match the schema
+        run: pnpm db:check
+      - name: migrate
+        run: pnpm db:migrate
+      - name: seed
+        run: pnpm db:seed
+      - name: seed again changes nothing
+        run: pnpm db:seed
+      - name: database tests
+        run: pnpm test:db
+      - name: API tests (next start on real Postgres)
+        run: pnpm test:api
+
+  python:
+    name: logger wheel, clean install, pytest (double, Hub and live against the real app)
+    runs-on: ubuntu-latest
+    services:
+      # Trust auth on a throwaway container that only this job can reach, so the workflow holds no password.
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: aftershock
+          POSTGRES_DB: aftershock
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U aftershock"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    defaults:
+      run:
+        working-directory: packages/logger-py
+    env:
+      HF_HUB_DISABLE_IMPLICIT_TOKEN: "1"
+      # The live suite starts `next start` on a database it creates here and drops when it ends.
+      TEST_DATABASE_URL: postgres://aftershock@127.0.0.1:5432/postgres
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - name: install the app the live suite runs against
+        run: pnpm install --frozen-lockfile
+        working-directory: .
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+      - name: build the wheel
+        run: uv build --wheel
+      # CPU torch first, so the lerobot dependency does not pull the CUDA build.
+      - name: install the wheel into a clean venv
+        run: |
+          uv venv .ci-venv
+          uv pip install --python .ci-venv/bin/python torch torchvision --index-url https://download.pytorch.org/whl/cpu
+          uv pip install --python .ci-venv/bin/python dist/*.whl pytest
+      # Runs against the installed wheel: src/ is not on the path. Tests marked hub download three public datasets anonymously.
+      # Tests marked live build the app and run the SDK against next start, Postgres and the fs file store; nothing stands in for the server there.
+      - name: pytest
+        run: .ci-venv/bin/python -m pytest -v
+        env:
+          AFTERSHOCK_WHEEL_PYTHON: ${{ github.workspace }}/packages/logger-py/.ci-venv/bin/python
+
+  runner:
+    name: runner wheel, clean install, pytest (job API double, live against the real app, drive server over real HTTP)
+    runs-on: ubuntu-latest
+    services:
+      # Trust auth on a throwaway container that only this job can reach, so the workflow holds no password.
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: aftershock
+          POSTGRES_DB: aftershock
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U aftershock"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    defaults:
+      run:
+        working-directory: packages/runner-py
+    env:
+      HF_HUB_DISABLE_IMPLICIT_TOKEN: "1"
+      # The live suite starts `next start` on a database it creates here and drops when it ends.
+      TEST_DATABASE_URL: postgres://aftershock@127.0.0.1:5432/postgres
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - name: install the app the live suite runs against
+        run: pnpm install --frozen-lockfile
+        working-directory: .
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+      - name: build the logger wheel the runner depends on
+        run: uv build --wheel
+        working-directory: packages/logger-py
+      - name: build the runner wheel
+        run: uv build --wheel
+      # CPU torch first, so the lerobot dependency does not pull the CUDA build.
+      - name: install both wheels into a clean venv
+        run: |
+          uv venv .ci-venv
+          uv pip install --python .ci-venv/bin/python torch torchvision --index-url https://download.pytorch.org/whl/cpu
+          uv pip install --python .ci-venv/bin/python ../logger-py/dist/*.whl dist/*.whl pytest
+      - name: the console script starts
+        run: .ci-venv/bin/aftershock-runner doctor
+      # Runs against the installed wheels: src/ is not on the path. Most tests use the job API test double; the tests
+      # marked live run `aftershock-runner train --once` against next start and Postgres, with a stub in place of
+      # lerobot-train. The drive server is exercised over real HTTP with a replayed recording. No GPU, no robot,
+      # no training: the real fine-tune is a manual proof (packages/runner-py/README.md).
+      - name: pytest
+        run: .ci-venv/bin/python -m pytest -v
+
+  e2e:
+    name: screenshot diff, behavior, persistence, axe, evidence
+    runs-on: ubuntu-latest
+    services:
+      # Trust auth on a throwaway container that only this job can reach, so the workflow holds no password.
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: aftershock
+          POSTGRES_DB: aftershock
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U aftershock"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    env:
+      # The harness creates its own databases here, migrates and seeds them, and drops them when the run ends.
+      TEST_DATABASE_URL: postgres://aftershock@127.0.0.1:5432/postgres
+      HF_HUB_DISABLE_IMPLICIT_TOKEN: "1"
+      # run-runner.behavior.spec.ts and the axe states of Run start the real `aftershock-runner drive --replay` with this python.
+      AFTERSHOCK_RUNNER_PYTHON: ${{ github.workspace }}/.ci-runner-venv/bin/python
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: install browser
+        run: pnpm --filter @aftershock/web exec playwright install --with-deps chromium
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+      # CPU torch first, so the lerobot dependency does not pull the CUDA build. No GPU, no robot: the runner only replays a recording here.
+      - name: install the logger and the runner the Run screen tests drive
+        run: |
+          uv venv .ci-runner-venv
+          uv pip install --python .ci-runner-venv/bin/python torch torchvision --index-url https://download.pytorch.org/whl/cpu
+          uv pip install --python .ci-runner-venv/bin/python ./packages/logger-py ./packages/runner-py
+          .ci-runner-venv/bin/aftershock-runner doctor
+      # Baselines are rendered from reference/prototype on this same machine, then the app is compared against them.
+      - name: e2e baseline (prototype)
+        run: pnpm e2e:baseline
+        env:
+          PLAYWRIGHT_HTML_OUTPUT_DIR: playwright-report/baseline
+      - name: screenshot diff (app)
+        run: pnpm e2e
+        env:
+          PLAYWRIGHT_HTML_OUTPUT_DIR: playwright-report/screenshots
+      - name: e2e behavior (app, filmed)
+        if: ${{ !cancelled() }}
+        run: pnpm e2e:behavior
+        env:
+          PLAYWRIGHT_HTML_OUTPUT_DIR: playwright-report/behavior
+      - name: persistence, restart, undo and key rotation (app on real Postgres)
+        if: ${{ !cancelled() }}
+        run: pnpm e2e:persistence
+        env:
+          PLAYWRIGHT_HTML_OUTPUT_DIR: playwright-report/persistence
+      - name: ingest (episodes sent through /api/v1, seen on Station, Run and Review)
+        if: ${{ !cancelled() }}
+        run: pnpm e2e:ingest
+        env:
+          PLAYWRIGHT_HTML_OUTPUT_DIR: playwright-report/ingest
+      - name: interaction checklist matches the films
+        if: ${{ !cancelled() }}
+        run: pnpm e2e:interactions
+      - name: e2e behavior (prototype)
+        if: ${{ !cancelled() }}
+        run: pnpm e2e:behavior:prototype
+        env:
+          PLAYWRIGHT_HTML_OUTPUT_DIR: playwright-report/behavior-prototype
+      - name: allowed differences
+        if: ${{ !cancelled() }}
+        run: pnpm e2e:allowed
+        env:
+          PLAYWRIGHT_HTML_OUTPUT_DIR: playwright-report/allowed
+      # After the allowed differences, which empty test-results-allowed: the measured numbers are written there and uploaded with it.
+      # One worker with nothing beside it: camera sync, scrolling the 200-run pack of pnpm db:seed:perf, first frame of a 25 MB clip made with ffmpeg.
+      - name: install ffmpeg
+        if: ${{ !cancelled() }}
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - name: performance (app, one worker)
+        if: ${{ !cancelled() }}
+        run: pnpm e2e:perf
+        env:
+          PLAYWRIGHT_HTML_OUTPUT_DIR: playwright-report/perf
+      - name: axe
+        if: ${{ !cancelled() }}
+        run: pnpm axe
+        env:
+          PLAYWRIGHT_HTML_OUTPUT_DIR: playwright-report/axe
+      - name: upload interaction recordings
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: interaction-recordings
+          path: apps/web/test-results-recordings/app/*.webm
+          if-no-files-found: error
+          retention-days: 14
+      - name: upload allowed differences
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: allowed-differences
+          path: apps/web/test-results-allowed
+          if-no-files-found: error
+          retention-days: 14
+      - name: upload Playwright report
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: |
+            apps/web/playwright-report
+            apps/web/test-results
+            apps/web/test-results-recordings/*/.playwright
+          retention-days: 14

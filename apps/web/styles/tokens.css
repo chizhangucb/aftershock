@@ -1,0 +1,39 @@
+:root {
+  --bg: #f6f7f9; --panel: #fff; --ink: #16191f; --ink-2: #4c5361; --ink-3: #676e7f; --line: #e3e6eb;
+  --accent: #2f5bd3; --hover: #eef2fb;
+  --base: #4f7be8; --expert: #e39a2d; --blend: #8c6ad8;
+  --ok: #1c7c44; --ok-bg: #e4f4ea; --bad: #c2362f; --bad-bg: #fbe9e8;
+  --drive: #4f7be8; --watch: #8b7cf6;   /* station modes: blue drives, purple watches */
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #111318; --panel: #181b21; --ink: #e8eaee; --ink-2: #b0b6c2; --ink-3: #858c9a; --line: #2a2f38;
+  --accent: #7c9cf0; --hover: #1f2430; --base: #6b91f0; --expert: #e8a640; --blend: #a387e6;
+  --ok: #5cc98a; --ok-bg: #16301f; --bad: #f07a72; --bad-bg: #3a1c1a; --drive: #6b91f0; --watch: #a597ff; color-scheme: dark;
+} }
+:root[data-theme="dark"] {
+  --bg: #111318; --panel: #181b21; --ink: #e8eaee; --ink-2: #b0b6c2; --ink-3: #858c9a; --line: #2a2f38;
+  --accent: #7c9cf0; --hover: #1f2430; --base: #6b91f0; --expert: #e8a640; --blend: #a387e6;
+  --ok: #5cc98a; --ok-bg: #16301f; --bad: #f07a72; --bad-bg: #3a1c1a; --drive: #6b91f0; --watch: #a597ff; color-scheme: dark;
+}
+.t0 { background: #d3c6f8; } .t1 { background: #a58cec; } .t2 { background: #7352d0; } .t3 { background: #3f2690; }
+.t4 { background: #2a1866; } .t5 { background: #b9a5f2; } .t6 { background: #8c6fe0; } .t7 { background: #5a3cb4; }
+/* Added in T1. The prototype writes these as raw literals; they are the same in light and dark. */
+:root {
+  --white: #fff; --black: #000;
+  --black-67: #000a; --black-53: #0008; --black-13: #0002;
+  --white-40: #fff6; --white-27: #fff4;
+}
+/* Added in T1. The password gate page ships two light values of its own; in dark it matches --ink and --line. */
+:root { --gate-ink: #1b1e24; --gate-line: #dde1e7; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --gate-ink: #e8eaee; --gate-line: #2a2f38; } }
+:root[data-theme="dark"] { --gate-ink: #e8eaee; --gate-line: #2a2f38; }
+/* Added in T4 (SPEC B3). The lines of the joint state chart, in this fixed order, each stepped for its surface. */
+:root { --series-1: #2a78d6; --series-2: #eb6834; --series-3: #1baf7a; --series-4: #eda100; --series-5: #e87ba4; --series-6: #008300; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --series-1: #3987e5; --series-2: #d95926; --series-3: #199e70; --series-4: #c98500; --series-5: #d55181; --series-6: #008300; } }
+:root[data-theme="dark"] { --series-1: #3987e5; --series-2: #d95926; --series-3: #199e70; --series-4: #c98500; --series-5: #d55181; --series-6: #008300; }
+/* Added in T7 (SPEC B9, B10). Text on a filled --accent button, and warning text on a panel. The prototype writes white and --expert there: white is 2.66 to 1 on the dark accent, and --expert is 2.35 to 1 on white. */
+:root { --on-accent: #fff; --warn-ink: #8f5600; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --on-accent: #111318; --warn-ink: #e8a640; } }
+:root[data-theme="dark"] { --on-accent: #111318; --warn-ink: #e8a640; }

@@ -1,0 +1,12 @@
+INFO:root:Running on: gpu-box
+INFO:root:Initialized data loader:
+[0].images['base_0_rgb']: (32, 224, 224, 3)@float32
+INFO:root:Initialized train state:
+  0%|          | 0/300 [00:00<?, ?it/s]
+Step 0: grad_norm=1.8342, loss=0.4127, param_norm=1802.3311
+ 33%|███▎      | 100/300 [02:11<04:20,  1.30s/it]
+Step 100: grad_norm=0.9120, loss=0.0831, param_norm=1802.3402
+ 67%|██████▋   | 200/300 [04:21<02:10,  1.30s/it]
+Step 200: grad_norm=0.6104, loss=0.0417, param_norm=1802.3519
+100%|██████████| 300/300 [06:31<00:00,  1.30s/it]
+INFO:root:Waiting for checkpoint manager to finish

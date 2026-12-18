@@ -1,0 +1,1 @@
+ALTER TABLE "subtask_segment" DROP CONSTRAINT "subtask_segment_label";

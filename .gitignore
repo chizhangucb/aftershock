@@ -1,0 +1,61 @@
+# Secrets and local env (never commit GATE_PASSWORD or other keys)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Dependencies and build
+node_modules/
+.next/
+out/
+dist/
+build/
+coverage/
+.vercel/
+.turbo/
+
+# Playwright
+test-results/
+playwright-report/
+blob-report/
+playwright/.cache/
+
+# Python
+.venv/
+.ci-venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# OS and editor
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+.idea/
+.vscode/
+*.log
+
+# Next.js generated types
+next-env.d.ts
+*.tsbuildinfo
+
+# Screenshot baselines are rendered from reference/prototype on every run, never committed
+apps/web/tests/e2e/__baselines__/
+
+# Agent worktrees
+.claude/worktrees/
+
+# Films of the behavior tests and the allowed-difference shots, uploaded by CI
+apps/web/test-results-recordings/
+apps/web/test-results-allowed/
+
+# Written by next dev on each run
+apps/web/AGENTS.md
+.ci-runner-venv/
+.venv-dev/

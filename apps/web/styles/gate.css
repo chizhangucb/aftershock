@@ -1,0 +1,8 @@
+/* Password gate page. The proxy inlines this file together with tokens.css, because the gate must not load app assets. */
+body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 0 16px; background: var(--bg); color: var(--gate-ink);
+  font: 14px var(--sans); }
+form { width: min(320px, 100%); display: grid; gap: 12px; padding: 28px; background: var(--panel); border: 1px solid var(--gate-line); border-radius: 14px; }
+b { font-size: 20px; font-weight: 500; }
+input { font: inherit; padding: 10px 12px; border: 1px solid var(--gate-line); border-radius: 8px; background: var(--bg); color: var(--gate-ink); }
+button { font: inherit; font-weight: 600; padding: 10px; border: 0; border-radius: 8px; background: var(--accent); color: var(--on-accent); cursor: pointer; }
+small { color: var(--bad); min-height: 1em; }

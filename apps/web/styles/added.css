@@ -1,0 +1,380 @@
+/* Added in T4 (SPEC B3, B9, B10). Rules for what the prototype does not have. app.css stays the prototype's CSS, line for line. */
+
+/* Header theme button (B9). The holder takes no room and cancels the gap it would add, so no other header element moves at any width.
+   The button sits in the gap between the nav and the task line. */
+.thm { position: relative; flex: none; width: 0; height: 0; margin-left: -28px; }
+.thm .iconbtn { position: absolute; left: 2px; top: -12px; display: grid; place-items: center; width: 24px; height: 24px; padding: 0; font-size: 14px; line-height: 1; }
+
+/* Player (B3): the frame number, the speed and the shortcut button, next to the time. A fixed box, so the row never shifts as digits change. */
+.rmeta { flex: none; display: inline-flex; align-items: center; gap: 2px; width: 132px; height: 30px; font-size: 12px; white-space: nowrap; }
+.rmeta #rframe { flex: 1; overflow: hidden; }
+.rmeta button { flex: none; min-width: 28px; height: 24px; padding: 0 4px; border: 0; border-radius: 6px; background: none; color: var(--ink-2); font: inherit; }
+.rmeta button:hover { background: var(--hover); color: var(--ink); }
+
+/* Shortcut sheet (B3) */
+dialog.sheet { width: min(560px, calc(100vw - 32px)); max-height: calc(100vh - 48px); padding: 0; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); color: var(--ink); box-shadow: 0 8px 24px var(--black-13); }
+dialog.sheet::backdrop { background: var(--black-53); }
+.sheet-head { display: flex; align-items: center; justify-content: space-between; padding: 12px 12px 12px 18px; border-bottom: 1px solid var(--line); }
+.sheet-head h2 { margin: 0; font-size: 15px; font-weight: 600; }
+.sheet-body { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px 24px; padding: 16px 18px 20px; }
+.sheet table { border-collapse: collapse; font-size: 13px; align-self: start; }
+.sheet caption { text-align: left; padding-bottom: 6px; font-size: 11px; font-weight: 500; letter-spacing: .03em; color: var(--ink-2); }
+.sheet th { padding: 3px 14px 3px 0; text-align: left; font-weight: 400; white-space: nowrap; }
+.sheet td { padding: 3px 0; color: var(--ink-2); }
+.sheet kbd { padding: 2px 6px; border: 1px solid var(--line); border-radius: 5px; background: var(--bg); font: 12px var(--mono); }
+
+/* Charts (B3). A run with stored files keeps the full height while its table loads; a run without keeps one line. */
+.charts { display: grid; gap: 6px; align-content: start; height: 330px; margin: 0; font-size: 12px; }
+.charts.none { height: 18px; line-height: 18px; }
+.charts p { margin: 0; }
+.charts figure { display: grid; gap: 4px; margin: 0; }
+.charts figcaption { display: flex; align-items: center; gap: 12px; min-height: 24px; color: var(--ink-2); }
+.charts figcaption b { font-weight: 600; color: var(--ink); }
+.clegend { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 4px; }
+.cjoint { display: inline-flex; align-items: center; gap: 5px; min-width: 24px; height: 24px; padding: 0 7px; border: 1px solid transparent; border-radius: 99px; background: none; color: var(--ink-2); font-size: 12px; }
+.cjoint:hover { background: var(--hover); }
+.cjoint.on { border-color: var(--ink-2); color: var(--ink); }
+.ckey { display: inline-flex; align-items: center; gap: 5px; margin-left: 8px; }
+.csw { display: inline-block; width: 12px; height: 3px; border-radius: 2px; }
+.csw.s0 { background: var(--series-1); } .csw.s1 { background: var(--series-2); } .csw.s2 { background: var(--series-3); }
+.csw.s3 { background: var(--series-4); } .csw.s4 { background: var(--series-5); } .csw.s5 { background: var(--series-6); }
+.csw.sent { background: var(--ink); }
+.csw.policy { background: repeating-linear-gradient(90deg, var(--base) 0 4px, transparent 4px 6px); }
+.plot { position: relative; height: 110px; overflow: hidden; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); cursor: crosshair; }
+.plot svg { display: block; width: 100%; height: 100%; }
+.plot .grid { stroke: var(--line); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.cline { fill: none; stroke-width: 1.5; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.cline.on { stroke-width: 2.5; }
+.cline.s0 { stroke: var(--series-1); } .cline.s1 { stroke: var(--series-2); } .cline.s2 { stroke: var(--series-3); }
+.cline.s3 { stroke: var(--series-4); } .cline.s4 { stroke: var(--series-5); } .cline.s5 { stroke: var(--series-6); }
+.cline.sent { stroke: var(--ink); stroke-width: 2; }
+.cline.policy { stroke: var(--base); stroke-width: 2; stroke-dasharray: 5 3; }
+.ymax, .ymin { position: absolute; left: 6px; font-size: 10px; color: var(--ink-2); pointer-events: none; }
+.ymax { top: 3px; } .ymin { bottom: 3px; }
+.chead, .chover { position: absolute; top: 0; bottom: 0; pointer-events: none; }
+.chead { width: 2px; margin-left: -1px; background: var(--ink); }
+.chover { width: 1px; background: var(--ink-2); }
+.caxis { display: flex; justify-content: space-between; font-size: 10px; }
+.cread { color: var(--ink-2); }
+
+/* Accessibility on Review (B10). A lane clips its segments, so their focus ring is drawn inside. */
+.lane .sg:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; box-shadow: inset 0 0 0 3px var(--panel); }
+/* Pointer targets of at least 24 by 24 px, grown without moving what is drawn: the scrub strip, the boundary handles, the failure marker. */
+.tl::after { content: ""; position: absolute; inset: -3px 0 -7px; }
+.handle { width: 24px; margin-left: -12px; }
+.handle::after { left: 11px; }
+.lane.task .handle { top: -7px; bottom: -7px; }
+.lane.task .handle::after { top: 3px; bottom: 3px; }
+.editing .fmark::before { content: ""; position: absolute; left: -12px; top: -12px; width: 24px; height: 24px; }
+
+/* Review pro (B3, B7, B15, B16). */
+/* The six filter chips stay on the one line the prototype's three had, so the list under them does not move; the line scrolls sideways. */
+#rlist .chips { overflow-x: auto; scrollbar-width: none; }
+#rlist .chips .chip { flex: none; min-height: 24px; }
+.dot.h { box-shadow: 0 0 0 2px var(--expert); }
+.run.sel { background: var(--hover); box-shadow: inset 0 0 0 1px var(--accent); }
+.run.on.sel { box-shadow: inset 2px 0 var(--accent), inset 0 0 0 1px var(--accent); }
+.run.excl .nm { text-decoration: line-through; }
+.run:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
+.bulk { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; padding: 0 12px 12px; font-size: 12px; }
+.bulk .chip, .rflag .chip { min-width: 24px; min-height: 24px; }
+.bulk .chip:hover, .rflag .chip:hover { background: var(--hover); }
+.bulk .chip:disabled { opacity: .5; cursor: default; }
+.bulk b { flex: 1 0 100%; font-weight: 600; }
+.bq, .brange { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.bq .chip { padding: 3px 0; }
+.brange select { min-height: 24px; max-width: 100%; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); color: var(--ink); font: inherit; }
+.rflag { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 12px 8px 28px; font-size: 12px; }
+.lempty { box-sizing: border-box; margin: 0; padding: 14px 12px; font-size: 12px; }
+
+/* The saved state and the tags sit in the flexible gap of the control row, so no button moves. */
+/* A tag that does not fit goes to a second line, which the row's one line of height does not show: no tag is ever cut in half. */
+.ctrls .grow { display: flex; flex-wrap: wrap; align-items: center; align-content: flex-start; gap: 8px 4px; min-width: 0; height: 24px; overflow: hidden; }
+.rsaved { flex: none; width: 64px; height: 24px; font-size: 12px; line-height: 24px; white-space: nowrap; }
+.rtags { display: contents; }
+.rtags .tag { flex: none; white-space: nowrap; }
+.ptag { margin-left: 6px; font-family: var(--sans); }
+.fsec h4 .ptag { font-weight: 400; }
+
+/* A proposed subtask is hatched until someone confirms it. */
+.lane .sg.prop { background-image: repeating-linear-gradient(135deg, transparent 0 4px, var(--panel) 4px 5px); }
+/* B16. Where a rescue turns from recovery into correction: a thin line in the lane, which the split handle drags in the editor. */
+.lane .sg .part { position: absolute; top: 0; bottom: 0; }
+.lsplit { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: var(--panel); opacity: .7; pointer-events: none; z-index: 1; }
+.handle.split::after { display: none; }
+.handle:focus-visible { outline: 2px solid var(--ink); outline-offset: 0; }
+.rsplit { box-sizing: border-box; display: block; overflow: hidden; }
+.rsplit tr { height: 24px; }
+.rsplit thead tr { height: 20px; }
+.rsplit .et td { padding-top: 0; padding-bottom: 0; }
+.sw.rec { opacity: .55; }
+/* B6. Failure events: a mark above the lanes for each, shaped by kind (drop a diamond, wrong grasp a square, collision a circle), */
+/* so they read apart from each other and from the red triangle of the failure marker. The box under the editor lists them. */
+.emark, .emk { box-sizing: border-box; width: 9px; height: 9px; border: 2px solid var(--bad); background: var(--panel); }
+.emark { position: absolute; top: -11px; margin-left: -4.5px; z-index: 2; }
+.emark::before { content: ""; position: absolute; left: -9.5px; top: -9.5px; width: 24px; height: 24px; }
+.emark:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.editing .emark { cursor: ew-resize; }
+.k-drop { transform: rotate(45deg); }
+.k-collision { border-radius: 50%; }
+.emk { display: inline-block; margin-right: 9px; vertical-align: -1px; }
+.revents { box-sizing: border-box; display: block; overflow: hidden; }
+.revents tr { height: 24px; }
+.revents thead tr { height: 20px; }
+.revents .et td { padding-top: 0; padding-bottom: 0; }
+.revents .et .add { min-height: 24px; padding: 0; margin-right: 18px; }
+.revents .et .add:disabled { color: var(--ink-3); cursor: default; }
+
+/* Details drawer: the quality and the exclusion, in a box of a known height. */
+.rq { box-sizing: border-box; display: grid; align-content: start; gap: 6px; height: 88px; overflow: hidden; }
+.rql { color: var(--ink-3); font-size: 12px; }
+.rqs { display: flex; gap: 2px; }
+.rqs .cjoint { justify-content: center; padding: 0; width: 28px; font-family: var(--mono); }
+.rq .chip { justify-self: start; min-height: 24px; }
+.rq .chip:disabled, .rqs .cjoint:disabled { opacity: .5; cursor: default; }
+.rlog { display: grid; gap: 6px; }
+.rlog ol { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.rlog li { display: grid; gap: 1px; }
+.rlog .mono { font-size: 11px; }
+
+/* Train (B4, B8). Added in T5. */
+/* The prototype's notice stays as the head of each job's card; the live part is the box under it. */
+#made { display: grid; gap: 8px; }
+.jcard { display: grid; gap: 8px; }
+.done.bad { background: var(--bad-bg); color: var(--bad); }
+.jbody { box-sizing: border-box; display: grid; gap: 8px; align-content: start; padding: 12px 16px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); font-size: 13px; line-height: 1.4; }
+/* A job that waits has a box of a known height, so the manifest can say exactly where it and the row under it are. */
+.jbody.wait { height: 140px; overflow-y: auto; }
+.jbody p { margin: 0; overflow-wrap: anywhere; }
+.jrow { display: flex; align-items: center; gap: 8px; min-height: 24px; }
+.jrow .grow { flex: 1; }
+.jrow .chip { min-width: 24px; min-height: 24px; }
+.jrow .chip:hover { background: var(--hover); }
+.jpill { padding: 2px 10px; border-radius: 99px; background: var(--hover); color: var(--accent); font-size: 12px; font-weight: 600; white-space: nowrap; }
+.jpill[data-phase="done"] { background: var(--ok-bg); color: var(--ok); }
+.jpill[data-phase="failed"], .jpill[data-phase="cancelled"] { background: var(--bad-bg); color: var(--bad); }
+.jcmd { display: block; padding: 6px 8px; border-radius: 6px; background: var(--bg); font-size: 12px; overflow-wrap: anywhere; user-select: all; }
+.jbar { height: 8px; border-radius: 4px; background: var(--line); overflow: hidden; }
+.jbar i { display: block; height: 100%; background: var(--accent); }
+.jloss { display: grid; gap: 4px; margin: 0; }
+.jloss svg { display: block; width: 100%; height: 64px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); }
+.jloss path { fill: none; stroke: var(--accent); stroke-width: 1.5; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.jloss figcaption { font-size: 11px; }
+.jlogs summary { cursor: pointer; color: var(--ink-2); min-height: 24px; }
+.jlog { max-height: 260px; margin: 6px 0 0; padding: 8px; overflow: auto; border-radius: 6px; background: var(--bg); font-size: 11px; line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere; }
+.jlog:focus-visible { outline: 2px solid var(--ink); }
+.jreceipt { font-size: 12px; }
+
+/* The estimate and the data options: one row of a known height that opens. */
+.topts { box-sizing: border-box; border: 1.5px solid var(--line); border-radius: 12px; background: var(--panel); }
+.topts:not([open]) { height: 44px; overflow: hidden; }
+.topts > summary { box-sizing: border-box; display: flex; align-items: center; gap: 12px; height: 42px; padding: 0 18px; cursor: pointer; list-style: none; white-space: nowrap; }
+.topts > summary::-webkit-details-marker { display: none; }
+.topts > summary .mono { min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: 13px; }
+.topts > summary .grow { flex: 1; }
+.topts > summary .caret { flex: none; width: 10px; transition: transform .15s; }
+.topts[open] > summary .caret { transform: rotate(180deg); }
+.topts > summary:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; border-radius: 10px; }
+.tobody { display: grid; gap: 16px; padding: 14px 18px 18px; border-top: 1px solid var(--line); font-size: 13px; line-height: 1.4; }
+.test { display: grid; gap: 10px; margin: 0; }
+.test > div { display: grid; grid-template-columns: 130px 1fr; gap: 4px 12px; }
+.test dt { color: var(--ink-2); font-weight: 500; }
+.test dd { display: grid; gap: 2px; margin: 0; }
+.test p { margin: 0; }
+.tfields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 18px; }
+.tfields label { display: grid; gap: 4px; align-content: start; }
+.tfields label > span { font-weight: 500; }
+.tfields input[type="number"] { width: 120px; min-height: 28px; padding: 4px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); color: var(--ink); font: inherit; }
+.tfields small { font-size: 12px; }
+.tfields .tcheck { grid-template-columns: 24px 1fr; align-items: center; cursor: pointer; }
+.tfields .tcheck input { width: 16px; height: 16px; margin: 4px; accent-color: var(--accent); }
+.tfields .tcheck small { grid-column: 2; }
+
+/* B4. The cloud GPU rental is a button that is off. It lies on the last line of the warning's box, in the Full fine-tune card,
+   and the box keeps the size the prototype's sentence gave it, so neither card changes height. */
+#tmeth > .type[data-m="full"] { grid-area: 1 / 1; }
+#tmeth > .type[data-m="lora"] { grid-area: 1 / 2; }
+.type .twarn.cloud { position: relative; display: block; }
+.type .twarn.cloud::before { content: attr(data-size); display: block; visibility: hidden; }
+.type .twarn.cloud > span { position: absolute; inset: 0; color: var(--ink-2); }
+.type .twarn[data-unsupported] { color: var(--ink-2); }
+.tcloud { grid-area: 1 / 1; align-self: end; justify-self: start; box-sizing: border-box; height: 16px; margin: 0 0 19px 19px; padding: 0 6px; border: 1px solid var(--line); border-radius: 99px; background: var(--bg); color: var(--ink-2); font-size: 11px; line-height: 14px; white-space: nowrap; }
+.tcloud:disabled { cursor: not-allowed; }
+
+/* Run against a local runner (B5). Added in T5. Everything here is drawn over the camera panel, so nothing on the screen moves. */
+.cam video[hidden] { display: none; }
+/* A box of a known size, so the manifest can say exactly where it is. */
+.rconn { position: absolute; top: 10px; left: 50%; box-sizing: border-box; width: 176px; height: 24px; margin-left: -88px; padding: 0 8px; overflow: hidden; text-overflow: ellipsis; border: 0; border-radius: 99px; background: var(--black-53); color: var(--white); font-size: 12px; white-space: nowrap; }
+.rconn:hover { background: var(--black-67); }
+.rconn:focus-visible { outline: 2px solid var(--white); outline-offset: 2px; }
+.replaymark { position: absolute; top: 44px; left: 12px; padding: 1px 8px; border: 1.5px solid var(--white); border-radius: 4px; background: var(--black-67); color: var(--white); font-size: 12px; font-weight: 700; letter-spacing: .08em; }
+.lsync { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); box-sizing: border-box; display: grid; gap: 8px; width: min(380px, 84%); padding: 14px 16px; border-radius: 12px; background: var(--black-67); color: var(--white); font-size: 13px; }
+.lsync b { font-size: 15px; }
+.lsync .jbar { background: var(--white-27); }
+.lsync .jbar i { background: var(--white); }
+.lnotes { position: absolute; left: 12px; right: 12px; bottom: 44px; display: grid; gap: 6px; }
+.lnotes p { margin: 0; padding: 6px 10px; border-radius: 8px; background: var(--black-67); color: var(--white); font-size: 12px; line-height: 1.4; }
+#lopen { min-height: 24px; }
+#lopen:hover { background: var(--hover); }
+dialog.rdialog { width: min(520px, calc(100vw - 32px)); }
+.rdbody { display: grid; gap: 12px; padding: 16px 18px 20px; font-size: 13px; line-height: 1.4; overflow-y: auto; }
+.rdbody p { margin: 0; }
+.rerror { color: var(--bad); }
+.rform { display: grid; gap: 6px; justify-items: start; }
+.rform label { font-weight: 500; }
+.rform input { box-sizing: border-box; width: 100%; min-height: 32px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--ink); font: inherit; }
+.rform .rjump { display: flex; gap: 8px; align-items: center; }
+.rform .rjump input { width: 110px; }
+.rform .btn { margin-top: 4px; }
+.rhow { display: grid; gap: 6px; }
+.rhow summary { cursor: pointer; min-height: 24px; color: var(--ink-2); font-weight: 500; }
+.rhow p { margin: 6px 0 4px; }
+.rkeys { border-collapse: collapse; }
+.rkeys caption { text-align: left; padding-bottom: 6px; font-size: 11px; font-weight: 500; letter-spacing: .03em; color: var(--ink-2); }
+.rkeys th { padding: 3px 14px 3px 0; text-align: left; font-weight: 400; white-space: nowrap; }
+.rkeys td { padding: 3px 0; color: var(--ink-2); }
+.rkeys kbd { padding: 2px 6px; border: 1px solid var(--line); border-radius: 5px; background: var(--bg); font: 12px var(--mono); }
+
+/* B5. A recording played back is marked wherever its run shows. */
+.tag.replay { border-style: solid; border-color: var(--ink); color: var(--ink); font-weight: 700; letter-spacing: .06em; }
+.xreplay { color: var(--ink); font-weight: 500; }
+.rlin { display: grid; gap: 7px; }
+.rlin p { margin: 0; overflow-wrap: anywhere; }
+
+/* B8. A still of a run next to its number. */
+.dthumb { flex: none; width: 44px; height: 28px; border-radius: 4px; background: var(--black); object-fit: cover; }
+
+/* Results v2 (B6, B13, B14, B15, B16, B18). Added in T6. */
+/* The rate of a model run in the list: the percent where the prototype has it, the count under it and the range drawn under that,
+   in a box of a known size that is narrow enough to leave every seeded name whole. */
+.xrate { flex: none; box-sizing: border-box; display: grid; justify-items: end; align-content: center; gap: 1px; min-width: 38px; height: 38px; }
+.xrate b { font-weight: 400; line-height: 16px; }
+.xrate .xn { font-size: 10px; line-height: 12px; color: var(--ink-2); }
+.xmini { position: relative; display: block; width: 38px; height: 6px; }
+.xmini::before { content: ""; position: absolute; inset: 2px 0; background: var(--line); }
+.xmini i { position: absolute; top: 0; bottom: 0; box-sizing: border-box; min-width: 3px; border: 1px solid var(--accent); border-radius: 3px; background: var(--hover); }
+
+/* Everything Results says beyond the prototype's two cards: one box of a known height under them, a tab for each card.
+   The panel scrolls inside the box, so the manifest can say exactly where the box is. */
+.xmore { box-sizing: border-box; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); height: 520px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); overflow: hidden; }
+/* The tab row is wider than a phone: it scrolls by itself, so the box and the panel under it stay where they are. */
+.xtabs { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-bottom: 1px solid var(--line); overflow-x: auto; scrollbar-width: none; }
+.xtablist { flex: 1; min-width: 0; display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; }
+.xtab { flex: none; min-height: 28px; padding: 4px 10px; border: 0; border-radius: 8px; background: none; color: var(--ink-2); font-size: 13px; font-weight: 500; white-space: nowrap; }
+.xtab:hover { background: var(--hover); }
+.xtab[aria-selected="true"] { background: var(--hover); color: var(--accent); }
+.xtab:focus-visible { outline-offset: -2px; }
+.xtabs .chip { flex: none; min-height: 28px; white-space: nowrap; }
+.xtabs .chip:hover, .xcmd .chip:hover { background: var(--hover); }
+.xpanel { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; align-content: start; padding: 14px 18px 18px; overflow-y: auto; overflow-wrap: anywhere; font-size: 13px; line-height: 1.4; }
+.xpanel:focus-visible { outline-offset: -2px; }
+.xrow { display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 2px 12px; align-items: baseline; }
+.xrow .ci { grid-column: 2; }
+.xlab { margin: 0; font-weight: 500; }
+.xval { font-size: 12px; overflow-wrap: anywhere; }
+.xline { margin: 0; overflow-wrap: anywhere; }
+.xline.strong { font-weight: 600; }
+.xline.warn { padding-left: 9px; border-left: 3px solid var(--expert); }
+.xtable caption { padding-bottom: 2px; text-align: left; font-size: 13px; font-weight: 500; }
+.xtable { font-size: 13px; }
+.xtable td { padding: 5px 12px 5px 0; vertical-align: top; }
+.xtable td.mono { font-size: 12px; }
+.xtable a { display: inline-block; min-height: 24px; color: var(--accent); }
+.xctl { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
+.xctl label, .xcheck { font-weight: 500; }
+.xctl select, .xctl input:not([type="checkbox"]) { box-sizing: border-box; min-height: 28px; max-width: 100%; padding: 3px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); color: var(--ink); font: inherit; }
+.xctl input.mono { font-family: var(--mono); font-size: 12px; }
+#xvrepo { width: 260px; } #xvep { width: 64px; }
+.xcheck { display: inline-flex; align-items: center; gap: 4px; min-height: 24px; cursor: pointer; }
+.xcheck input { width: 16px; height: 16px; margin: 4px; accent-color: var(--accent); }
+.xcmd { display: flex; align-items: center; gap: 8px; }
+.xcmd code { flex: 1; min-width: 0; padding: 6px 8px; border-radius: 6px; background: var(--bg); font-size: 12px; overflow-wrap: anywhere; user-select: all; }
+.xcmd .chip { flex: none; min-width: 24px; min-height: 24px; }
+
+/* B11. One line that says what the mode means. It lies in a gap the prototype already has, so nothing moves. */
+.modebar, .live { position: relative; }
+.modenote, .runnote { position: absolute; left: 0; box-sizing: border-box; width: 100%; height: 16px; margin: 0; overflow: hidden; font-size: 12px; line-height: 16px; white-space: nowrap; text-overflow: ellipsis; pointer-events: none; }
+.modenote { top: calc(100% + 3px); }
+.runnote { top: -20px; }
+.runnote.narrow { display: none; }
+
+/* B14. An A/B session on Run. None of it shows until a session is open. */
+.abline { display: inline-flex; align-items: center; gap: 10px; font-size: 13px; white-space: nowrap; }
+.abline .chip { min-height: 24px; }
+.abline .chip:hover { background: var(--hover); }
+.abline .chip:disabled { opacity: .5; cursor: default; }
+.cam img.abphoto { position: absolute; inset: 0; opacity: .45; pointer-events: none; }
+.abphotonote { position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); padding: 3px 10px; border-radius: 8px; background: var(--black-67); color: var(--white); font-size: 12px; white-space: nowrap; }
+.absum { display: grid; gap: 4px; font-size: 13px; }
+.absum p { margin: 0; overflow-wrap: anywhere; }
+.absum a { color: var(--accent); }
+.abform { justify-items: stretch; }
+.abside { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0; padding: 0; border: 0; }
+.abside legend { padding: 0 0 4px; font-weight: 500; }
+.abform select { box-sizing: border-box; width: 100%; min-height: 32px; padding: 4px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--ink); font: inherit; }
+.abform small { font-size: 12px; }
+.abform .btn { justify-self: start; }
+
+/* T7. Picking runs by touch. A desktop has Ctrl and Shift, so the page draws the chip on a phone only, first in the row. */
+#rlist .chips .pick { order: -1; flex: none; min-height: 24px; white-space: nowrap; border: 1px dashed var(--ink-3); background: none; border-radius: 99px; padding: 3px 10px; font-size: 12px; color: var(--ink-2); }
+#rlist .chips .pick.on { background: var(--ink); border-color: var(--ink); color: var(--panel); }
+@media (max-width: 760px) {
+  .thm { margin-left: auto; }
+  .thm .iconbtn { left: auto; right: 0; }
+  /* The control row is full on a phone, so the frame number goes on its own line in the gap under it. */
+  .ctrls { position: relative; }
+  .rmeta { position: absolute; left: 0; top: 100%; height: 14px; font-size: 11px; line-height: 14px; }
+  .rmeta button { display: none; }
+  /* The saved state goes on that line too, at its right end. */
+  .ctrls .grow { display: flex; position: absolute; right: 0; top: 100%; flex: none; flex-direction: row-reverse; height: 14px; max-width: calc(100% - 140px); }
+  .rsaved { width: 64px; height: 14px; font-size: 11px; line-height: 14px; text-align: right; }
+  .rtags .tag { font-size: 10px; padding: 0 5px; }
+  .bulk, .rflag { padding-left: 16px; padding-right: 16px; }
+  .jbody.wait { height: 200px; }
+  .test > div { grid-template-columns: 1fr; }
+  .tfields { grid-template-columns: 1fr; }
+  .tcloud { margin: 0 0 15px 17px; }
+  .modenote { top: 100%; height: 22px; font-size: 11px; line-height: 11px; white-space: normal; }
+  /* On a phone the line does not fit in one place: the first sentence stays above the toolbar and the second goes under the last
+     panel, each inside the screen's own padding, so the page is no longer than it was. */
+  .runnote { top: -15px; height: 14px; font-size: 11px; line-height: 14px; }
+  .runnote .wide { display: none; }
+  .runnote.narrow { display: block; top: calc(100% + 1px); }
+  .xrow { grid-template-columns: 1fr; }
+  .xrow .ci { grid-column: 1; }
+  #xvrepo { width: 100%; }
+}
+
+/* T7 (SPEC B12). The stations of the company in the wordmark menu. */
+#memenu { min-width: 232px; }
+#memenu .mitems { display: grid; }
+#memenu .stations .chip { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; min-height: 24px; }
+#memenu .stations small { color: var(--ink-3); font-size: 11px; white-space: nowrap; }
+/* B12. A station whose arm a policy holds has Take over at the right of its row; the one target says so before it. */
+#memenu .stations { grid-template-columns: 1fr auto auto; align-items: center; column-gap: 4px; }
+#memenu .stations .chip { grid-column: 1 / -1; }
+#memenu .stations .chip.act { grid-column: 1; }
+#memenu .stations small[data-arm="needs_help"] { color: var(--ink); font-weight: 600; }
+#memenu .sttake { grid-column: 3; min-height: 24px; padding: 3px 10px; border: 1px solid var(--line); font-size: 12px; white-space: nowrap; }
+#memenu .sttarget { grid-column: 2; margin-right: 6px; border-style: solid; white-space: nowrap; }
+#memenu .stations .chip.on::after { content: none; }
+#memenu .stations .chip.on .mono::after { content: " ✓"; color: var(--accent); font-family: var(--sans); }
+#stnew { display: flex; gap: 6px; padding: 6px 10px 8px; }
+#stnew input { flex: 1; min-width: 0; height: 28px; padding: 0 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); color: var(--ink); font-size: 13px; }
+#stnew .btn { min-height: 28px; padding: 0 10px; background: none; border: 1px solid var(--line); border-radius: 6px; color: var(--ink); }
+#stnew .btn:disabled { color: var(--ink-3); }
+.sterr { margin: 0; padding: 2px 10px 8px; max-width: 232px; font-size: 12px; color: var(--bad); }
+.hwi .noimg { display: block; width: 100%; aspect-ratio: 4/3; border-radius: 6px; background: var(--hover); margin-bottom: 6px; }
+/* T7. A screen with nothing to list says so in the middle of the room the list would take. */
+.view > .none { flex: 1; align-self: center; margin: 0 auto; max-width: 420px; padding: 48px 24px; text-align: center; display: grid; gap: 6px; justify-items: center; }
+.none b { font-size: 15px; font-weight: 600; } .none p { margin: 0; color: var(--ink-2); } .none a { color: var(--accent); }
+/* T7 (SPEC B9, B10). The last text below 4.5 to 1: the label of a filled button in dark, warning lines in light, and the Policy and Human pills over the camera in both. */
+.btn.primary { color: var(--on-accent); }
+.type .twarn { color: var(--warn-ink); }
+.pill.b, .pill.e { color: var(--black); }
+/* T7 (SPEC B10). A few controls of the prototype are drawn under 24 px high. They keep their look and their place; the area
+   that takes the pointer grows to 24 px around the middle of each, which moves nothing on the page. The area lies under the control's own content, so a checkbox in a label is still the thing pressed. */
+.acct summary, .crit summary, #plan > summary, .subs .sadd, .dx, .druns label, .dpack label { position: relative; isolation: isolate; }
+.acct summary::after, .crit summary::after, #plan > summary::after, .subs .sadd::after, .dx::after, .druns label::after, .dpack label::after { content: ""; position: absolute; z-index: -1; left: 0; right: 0; top: 50%; height: 24px; transform: translateY(-50%); }
+/* T7. A change that waits for a server that does not answer. Above the mode glow, at the foot of the window. */
+.offline { position: fixed; z-index: 101; left: 50%; bottom: 16px; transform: translateX(-50%); box-sizing: border-box; max-width: calc(100vw - 32px); margin: 0; padding: 8px 14px; border: 1px solid var(--bad); border-radius: 10px; background: var(--bad-bg); color: var(--ink); font-size: 13px; box-shadow: 0 8px 24px var(--black-13); }

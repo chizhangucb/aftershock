@@ -1,0 +1,7 @@
+INFO:root:Created experiment checkpoint directory: checkpoints/pi05_so101/pick-place-r2
+INFO:root:Training config: batch_size=32, effective_batch_size=32, num_train_steps=300
+INFO:root:EMA is not supported for PyTorch training
+Training:   0%|          | 0/300 [00:00<?, ?it/s]
+INFO:root:step=100 loss=0.0912 lr=2.50e-05 grad_norm=0.87 time=131.2s
+INFO:root:step=200 loss=0.0455 lr=2.50e-05 grad_norm=0.61 time=130.4s
+INFO:root:Saved checkpoint at step 299 -> checkpoints/pi05_so101/pick-place-r2/299

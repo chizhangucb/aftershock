@@ -1,0 +1,32 @@
+{
+  "name": "aftershock",
+  "private": true,
+  "packageManager": "pnpm@10.28.0",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "dev": "pnpm --filter @aftershock/web dev",
+    "build": "pnpm --filter @aftershock/web build",
+    "typecheck": "pnpm --filter @aftershock/web typecheck && pnpm --filter @aftershock/db typecheck && pnpm --filter @aftershock/stats typecheck",
+    "lint": "pnpm --filter @aftershock/web lint && pnpm --filter @aftershock/stats lint",
+    "test": "pnpm --filter @aftershock/web test && pnpm --filter @aftershock/stats test",
+    "test:stats": "pnpm --filter @aftershock/stats test",
+    "db:migrate": "pnpm --filter @aftershock/db migrate",
+    "db:facts": "pnpm --filter @aftershock/db facts",
+    "db:seed": "pnpm --filter @aftershock/db seed",
+    "db:seed:perf": "pnpm --filter @aftershock/db seed:perf",
+    "db:check": "pnpm --filter @aftershock/db check",
+    "test:db": "pnpm --filter @aftershock/web test:db",
+    "test:api": "pnpm --filter @aftershock/web test:api",
+    "e2e:baseline": "pnpm --filter @aftershock/web e2e:baseline",
+    "e2e": "pnpm --filter @aftershock/web e2e",
+    "e2e:exact": "pnpm --filter @aftershock/web e2e:exact",
+    "axe": "pnpm --filter @aftershock/web axe",
+    "e2e:persistence": "pnpm --filter @aftershock/web e2e:persistence",
+    "e2e:ingest": "pnpm --filter @aftershock/web e2e:ingest",
+    "e2e:perf": "pnpm --filter @aftershock/web e2e:perf",
+    "e2e:behavior": "pnpm --filter @aftershock/web e2e:behavior",
+    "e2e:allowed": "pnpm --filter @aftershock/web e2e:allowed",
+    "e2e:interactions": "pnpm --filter @aftershock/web e2e:interactions",
+    "e2e:behavior:prototype": "pnpm --filter @aftershock/web e2e:behavior:prototype"
+  }
+}
