@@ -62,7 +62,7 @@ From there:
 
 The Playwright commands need Chromium once per machine: `pnpm --filter @aftershock/web exec playwright install chromium`. They make up their own throwaway gate password, so they need no `.env.local`. Every command that runs the app makes its own seeded databases through `TEST_DATABASE_URL` and drops them at the end. `apps/web/tests/e2e/README.md` explains the harness and `apps/web/tests/e2e/INTERACTIONS.md` lists every interaction with its test.
 
-CI (`.github/workflows/ci.yml`) runs all of the above on every push to main and on every pull request that changes more than docs (docs-only pull requests run only the `static` job: typecheck, lint, unit tests and build), splits the Playwright runs into three parallel groups (visual, behavior, state), and uploads the films as `interaction-recordings` and the allowed-difference evidence as `allowed-differences`.
+CI (`.github/workflows/ci.yml`) runs all of the above on every push to main and on every pull request that changes more than docs (docs-only pull requests run only the `changes` and `static` jobs: typecheck, lint, unit tests and build), splits the Playwright runs into three parallel groups (visual, behavior, state), and uploads the films as `interaction-recordings` and the allowed-difference evidence as `allowed-differences`.
 
 ## Database
 

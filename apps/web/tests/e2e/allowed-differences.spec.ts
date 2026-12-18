@@ -140,7 +140,7 @@ test('T4: every entry of the manifest pictured on each target', async ({ page })
         const where = shown[entry.selector];
         // A fresh page for each state, as in the test above: one driven before may have left Watch mode on, or a run going.
         // The page may still be navigating (a redirect or a reload the last state started), which destroys the context under evaluate.
-        // Retry only that error, up to three times, settling the load between tries; any other error fails at once.
+        // Retry only that error, up to three attempts, settling the load between tries; any other error fails at once.
         if (!page.url().startsWith('about:')) {
           for (let attempt = 0; ; attempt++) {
             try {
@@ -148,7 +148,7 @@ test('T4: every entry of the manifest pictured on each target', async ({ page })
               await page.evaluate(() => localStorage.clear());
               break;
             } catch (error) {
-              if (attempt >= 2 || !/Execution context was destroyed|navigation/i.test(String(error))) throw error;
+              if (attempt >= 2 || !/Execution context was destroyed/.test(String(error))) throw error;
             }
           }
         }

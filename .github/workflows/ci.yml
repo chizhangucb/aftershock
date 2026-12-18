@@ -217,6 +217,7 @@ jobs:
   e2e:
     needs: changes
     if: needs.changes.outputs.code == 'true'
+    # Decision (CHI-1314): each group repeats browser and Python setup on purpose. The setup is cached (browser) or short, groups run in parallel so wall time is the longest group, and a shared setup artifact would add upload/download steps that cost about as much as it saves. A skipped run shows the unrendered matrix name: a GitHub limit for job-level `if` with a matrix, cosmetic.
     name: e2e ${{ matrix.group }}
     runs-on: ubuntu-latest
     # Three groups in parallel: the wall time is the longest group, not the sum. Every step of the old single job runs in exactly one group.
